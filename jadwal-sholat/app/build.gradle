@@ -2,7 +2,23 @@ plugins {
     id 'com.android.application'
 }
 
+
+// Keystore eL Khair: dicari di folder induk mana pun sebagai keystore/keystore.properties (mis. D:\tipi\keystore, di luar git),
+// atau lewat env ELKHAIR_KEYSTORE_PROPS. Tidak ada â†’ pakai debug key.
+def elkhairKs = null
+def ksEnv = System.getenv('ELKHAIR_KEYSTORE_PROPS')
+def ksPropsFile = ksEnv ? new File(ksEnv) : null
+for (File d = rootDir; ksPropsFile == null && d != null; d = d.parentFile) {
+    def f = new File(d, 'keystore/keystore.properties')
+    if (f.exists()) ksPropsFile = f
+}
+if (ksPropsFile != null && ksPropsFile.exists()) {
+    elkhairKs = new Properties()
+    ksPropsFile.withInputStream { elkhairKs.load(it) }
+}
+
 android {
+    signingConfigs { if (elkhairKs != null) { elkhair { storeFile file(elkhairKs.storeFile); storePassword elkhairKs.storePassword; keyAlias elkhairKs.keyAlias; keyPassword elkhairKs.keyPassword } } }
     namespace 'id.elkhair.sholat'
     compileSdk 34
 
@@ -20,7 +36,7 @@ android {
             shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt')
             // Sideloaded over ADB like the launcher: signed with the debug key.
-            signingConfig signingConfigs.debug
+            signingConfig(elkhairKs != null ? signingConfigs.elkhair : signingConfigs.debug)
         }
     }
 

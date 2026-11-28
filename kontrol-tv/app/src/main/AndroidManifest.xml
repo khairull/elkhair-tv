@@ -6,6 +6,7 @@
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <uses-permission android:name="android.permission.KILL_BACKGROUND_PROCESSES" />
     <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
@@ -31,6 +32,9 @@
         <activity android:name=".BlockActivity" android:exported="false" android:screenOrientation="landscape"
             android:excludeFromRecents="true" android:launchMode="singleTask" android:taskAffinity="id.elkhair.kontroltv.block"
             android:windowSoftInputMode="stateHidden" />
+        <activity android:name=".WakeActivity" android:exported="false" android:excludeFromRecents="true"
+            android:noHistory="true" android:theme="@android:style/Theme.Translucent.NoTitleBar"
+            android:taskAffinity="id.elkhair.kontroltv.wake" android:showWhenLocked="true" android:turnScreenOn="true" />
         <service android:name=".GuardService" android:exported="false"
             android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
             <intent-filter><action android:name="android.accessibilityservice.AccessibilityService" /></intent-filter>

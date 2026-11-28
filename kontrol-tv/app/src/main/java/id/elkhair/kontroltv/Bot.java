@@ -46,12 +46,14 @@ final class Bot {
             + "/jadwal `nama` `21:00-05:00` — kunci otomatis tiap hari (/jadwal untuk daftar, /jadwal hapus `nama`)\n"
             + "/batas `nama` `2j` — batas pemakaian harian, mis. 2j, 90m, 1j30m (/batas untuk daftar, /batas hapus `nama`)\n"
             + "/laporanotomatis `21:00` — laporan pemakaian harian otomatis (/laporanotomatis mati)\n"
+            + "/bantuan — penjelasan lengkap tiap perintah\n"
+            + "/remote — remote TV (arah, OK, Back, Home, volume, media)\n"
             + "/pause /play /next /prev — kendali media yang sedang diputar\n"
             + "/volume [0-100] — atur/lihat volume · /mute — bisu/bunyi\n"
             + "📷 Kirim foto ke bot — masuk ke slideshow screensaver (Pictures/Screensaver)\n"
             + "/tutup — tutup aplikasi yang sedang dibuka\n"
             + "/laporan — lama pemakaian aplikasi hari ini\n"
-            + "/standby — matikan layar (standby)\n"
+            + "/standby — matikan layar (standby) · /nyalakan — nyalakan layar dari standby\n"
             + "/pin `angka` — atur PIN buka darurat di TV (4–8 digit)\n"
             + "/pengaturan — buka layar pengaturan Kontrol TV di TV (5 menit)\n"
             + "/pasang `link-https` — pasang APK dari link (atau kirim file .apk langsung, maks 20 MB)\n"
@@ -67,7 +69,7 @@ final class Bot {
                 api(token, "answerCallbackQuery", new JSONObject().put("callback_query_id", q.getString("id")), 15000);
                 return;
             }
-            if (!q.optString("data").startsWith("a:"))
+            if (!q.optString("data").startsWith("a:") && !q.optString("data").startsWith("r:"))
                 api(token, "answerCallbackQuery", new JSONObject().put("callback_query_id", q.getString("id")), 15000);
             callback(c, token, q);
             return;
@@ -133,6 +135,12 @@ final class Bot {
             }
             case "/standby":
                 send(token, chat, GuardService.standby() ? "🌙 Perintah standby dikirim." : "⚠️ Standby tidak didukung / penjaga tidak aktif.", null);
+                break;
+            case "/bantuan": Bantuan.send(token, chat); break;
+            case "/remote": send(token, chat, Remote.TEXT, Remote.keyboard()); break;
+            case "/nyalakan": case "/hidupkan":
+                if (((PowerManager) c.getSystemService(Context.POWER_SERVICE)).isInteractive()) send(token, chat, "☀️ Layar TV sudah menyala.", null);
+                else send(token, chat, BotService.wakeScreen(c) ? "☀️ TV dinyalakan." : "⚠️ Gagal menyalakan layar TV.", null);
                 break;
             case "/laporan": send(token, chat, report(c), null); break;
             case "/pin":
@@ -411,6 +419,19 @@ final class Bot {
             String cat = data.substring(2);
             api(token, "editMessageText", new JSONObject().put("chat_id", chat).put("message_id", msgId).put("parse_mode", "Markdown")
                     .put("text", Menu.text(cat)).put("reply_markup", Menu.keyboard(cat)), 15000);
+            return;
+        }
+        if (data.startsWith("h:")) {
+            int pg = 0;
+            try { pg = Integer.parseInt(data.substring(2)); } catch (NumberFormatException ignored) {}
+            Bantuan.page(token, chat, msgId, pg);
+            return;
+        }
+        if (data.startsWith("r:")) {
+            String r = Remote.press(c, data.substring(2));
+            JSONObject ans = new JSONObject().put("callback_query_id", q.getString("id"));
+            if (r != null) ans.put("text", r);
+            api(token, "answerCallbackQuery", ans, 15000);
             return;
         }
         if (data.startsWith("a:")) {

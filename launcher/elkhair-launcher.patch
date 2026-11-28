@@ -1,8 +1,32 @@
 diff --git a/launcher/app/build.gradle b/launcher/app/build.gradle
-index b5cf71f..e54a4a0 100644
+index b5cf71f1..f4d59bf7 100644
 --- a/launcher/app/build.gradle
 +++ b/launcher/app/build.gradle
-@@ -11,7 +11,7 @@ android {
+@@ -2,7 +2,23 @@ plugins {
+     id 'com.android.application'
+ }
+ 
++
++// Keystore eL Khair: dicari di folder induk mana pun sebagai keystore/keystore.properties (mis. D:\tipi\keystore, di luar git),
++// atau lewat env ELKHAIR_KEYSTORE_PROPS. Tidak ada â†’ pakai debug key.
++def elkhairKs = null
++def ksEnv = System.getenv('ELKHAIR_KEYSTORE_PROPS')
++def ksPropsFile = ksEnv ? new File(ksEnv) : null
++for (File d = rootDir; ksPropsFile == null && d != null; d = d.parentFile) {
++    def f = new File(d, 'keystore/keystore.properties')
++    if (f.exists()) ksPropsFile = f
++}
++if (ksPropsFile != null && ksPropsFile.exists()) {
++    elkhairKs = new Properties()
++    ksPropsFile.withInputStream { elkhairKs.load(it) }
++}
++
+ android {
++    signingConfigs { if (elkhairKs != null) { elkhair { storeFile file(elkhairKs.storeFile); storePassword elkhairKs.storePassword; keyAlias elkhairKs.keyAlias; keyPassword elkhairKs.keyPassword } } }
+     namespace 'com.gathin.tvhome'
+     compileSdk 34
+ 
+@@ -11,7 +27,7 @@ android {
          applicationId providers.gradleProperty('launcherApplicationId').getOrElse('com.gathin.tvhome')
          minSdk 26
          targetSdk 34
@@ -11,8 +35,17 @@ index b5cf71f..e54a4a0 100644
          versionName '2.7'
      }
  
+@@ -22,7 +38,7 @@ android {
+             shrinkResources true
+             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+             // Sideloaded over ADB, never published: sign with the debug key so it installs over a debug build.
+-            signingConfig signingConfigs.debug
++            signingConfig(elkhairKs != null ? signingConfigs.elkhair : signingConfigs.debug)
+         }
+     }
+ 
 diff --git a/launcher/app/src/main/AndroidManifest.xml b/launcher/app/src/main/AndroidManifest.xml
-index 80124b5..2242e74 100644
+index 80124b58..2242e743 100644
 --- a/launcher/app/src/main/AndroidManifest.xml
 +++ b/launcher/app/src/main/AndroidManifest.xml
 @@ -25,6 +25,7 @@
@@ -35,7 +68,7 @@ index 80124b5..2242e74 100644
              android:name=".HomeKeyService"
              android:label="@string/home_key_name"
 diff --git a/launcher/app/src/main/java/com/gathin/tvhome/AppAdapter.java b/launcher/app/src/main/java/com/gathin/tvhome/AppAdapter.java
-index ea00306..5a34244 100644
+index ea003063..5a34244e 100644
 --- a/launcher/app/src/main/java/com/gathin/tvhome/AppAdapter.java
 +++ b/launcher/app/src/main/java/com/gathin/tvhome/AppAdapter.java
 @@ -402,6 +402,11 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
@@ -51,7 +84,7 @@ index ea00306..5a34244 100644
      }
  
 diff --git a/launcher/app/src/main/java/com/gathin/tvhome/MainActivity.java b/launcher/app/src/main/java/com/gathin/tvhome/MainActivity.java
-index dca4f84..ea342a9 100644
+index dca4f842..ea342a9c 100644
 --- a/launcher/app/src/main/java/com/gathin/tvhome/MainActivity.java
 +++ b/launcher/app/src/main/java/com/gathin/tvhome/MainActivity.java
 @@ -103,6 +103,30 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
@@ -224,7 +257,7 @@ index dca4f84..ea342a9 100644
          if (shamsi) shamsiDate.setText(Shamsi.today(getResources()));
 diff --git a/launcher/app/src/main/java/com/gathin/tvhome/MediaBar.java b/launcher/app/src/main/java/com/gathin/tvhome/MediaBar.java
 new file mode 100644
-index 0000000..5b0a589
+index 00000000..5b0a5893
 --- /dev/null
 +++ b/launcher/app/src/main/java/com/gathin/tvhome/MediaBar.java
 @@ -0,0 +1,234 @@
@@ -464,7 +497,7 @@ index 0000000..5b0a589
 +}
 diff --git a/launcher/app/src/main/java/com/gathin/tvhome/MediaListener.java b/launcher/app/src/main/java/com/gathin/tvhome/MediaListener.java
 new file mode 100644
-index 0000000..410d4f5
+index 00000000..410d4f50
 --- /dev/null
 +++ b/launcher/app/src/main/java/com/gathin/tvhome/MediaListener.java
 @@ -0,0 +1,6 @@
@@ -476,7 +509,7 @@ index 0000000..410d4f5
 +public class MediaListener extends NotificationListenerService { }
 diff --git a/launcher/app/src/main/java/com/gathin/tvhome/WeatherLine.java b/launcher/app/src/main/java/com/gathin/tvhome/WeatherLine.java
 new file mode 100644
-index 0000000..bb3895d
+index 00000000..bb3895df
 --- /dev/null
 +++ b/launcher/app/src/main/java/com/gathin/tvhome/WeatherLine.java
 @@ -0,0 +1,164 @@
@@ -645,7 +678,7 @@ index 0000000..bb3895d
 +    }
 +}
 diff --git a/launcher/app/src/main/res/values-in/strings.xml b/launcher/app/src/main/res/values-in/strings.xml
-index f35bf02..7e26e81 100644
+index f35bf02c..7e26e810 100644
 --- a/launcher/app/src/main/res/values-in/strings.xml
 +++ b/launcher/app/src/main/res/values-in/strings.xml
 @@ -96,7 +96,7 @@

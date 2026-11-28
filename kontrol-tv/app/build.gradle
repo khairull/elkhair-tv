@@ -1,8 +1,24 @@
 plugins { id 'com.android.application' }
+
+// Keystore eL Khair: dicari di folder induk mana pun sebagai keystore/keystore.properties (mis. D:\tipi\keystore, di luar git),
+// atau lewat env ELKHAIR_KEYSTORE_PROPS. Tidak ada â†’ pakai debug key.
+def elkhairKs = null
+def ksEnv = System.getenv('ELKHAIR_KEYSTORE_PROPS')
+def ksPropsFile = ksEnv ? new File(ksEnv) : null
+for (File d = rootDir; ksPropsFile == null && d != null; d = d.parentFile) {
+    def f = new File(d, 'keystore/keystore.properties')
+    if (f.exists()) ksPropsFile = f
+}
+if (ksPropsFile != null && ksPropsFile.exists()) {
+    elkhairKs = new Properties()
+    ksPropsFile.withInputStream { elkhairKs.load(it) }
+}
+
 android {
+    signingConfigs { if (elkhairKs != null) { elkhair { storeFile file(elkhairKs.storeFile); storePassword elkhairKs.storePassword; keyAlias elkhairKs.keyAlias; keyPassword elkhairKs.keyPassword } } }
     namespace 'id.elkhair.kontroltv'
     compileSdk 34
-    defaultConfig { applicationId 'id.elkhair.kontroltv'; minSdk 26; targetSdk 34; versionCode 19; versionName '1.0' }
-    buildTypes { release { minifyEnabled true; shrinkResources true; proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'); signingConfig signingConfigs.debug } }
+    defaultConfig { applicationId 'id.elkhair.kontroltv'; minSdk 26; targetSdk 34; versionCode 23; versionName '1.0' }
+    buildTypes { release { minifyEnabled true; shrinkResources true; proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'); signingConfig(elkhairKs != null ? signingConfigs.elkhair : signingConfigs.debug) } }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
 }

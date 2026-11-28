@@ -15,11 +15,12 @@ final class Menu {
 
     static JSONObject mainKeyboard() throws Exception {
         return kb(new String[][] {
-                {"📺 Kunci TV", "m:tv"},
+                {"📺 Kunci TV", "m:tv", "🎮 Remote", "m:remote"},
                 {"🔒 Kunci Aplikasi", "m:lock", "⏱ Jadwal & Batas", "m:time"},
                 {"📊 Status & Laporan", "m:info", "🎵 Media & Volume", "m:media"},
                 {"🕌 Sholat & Cuaca", "m:pray", "💬 Pesan & YouTube", "m:msg"},
-                {"📦 Aplikasi & Gambar", "m:apk", "⚙️ Pengaturan", "m:sec"}});
+                {"📦 Aplikasi & Gambar", "m:apk", "⚙️ Pengaturan", "m:sec"},
+                {"❓ Bantuan (penjelasan semua perintah)", "a:bantuan"}});
     }
 
     static String text(String cat) {
@@ -63,7 +64,7 @@ final class Menu {
             case "media": return "🎵 *Media & Volume*\n\n"
                     + "Tombol di bawah mengendalikan SmartTube/pemutar yang sedang aktif.\n"
                     + "`/volume 30` — atur volume (0–100) · `/mute` — bisu/bunyi\n"
-                    + "`/standby` — matikan layar";
+                    + "`/standby` — matikan layar · `/nyalakan` — nyalakan layar dari standby";
             case "apk": return "📦 *Pasang / Hapus Aplikasi*\n\n"
                     + "• Kirim file `.apk` (maks 20 MB) ke chat ini\n"
                     + "• `/pasang https://…/app.apk` — dari link (maks 300 MB)\n"
@@ -80,6 +81,7 @@ final class Menu {
                     + "`/admin` — kelola admin tambahan (mis. akun ibu)\n"
                     + "`/alias ID Ibu` — nama pengirim yang tampil di TV (Anda: Ayah)\n"
                     + "`/lepas` — putuskan bot dari TV (dengan konfirmasi)";
+            case "remote": return Remote.TEXT;
             default: return MAIN;
         }
     }
@@ -96,7 +98,8 @@ final class Menu {
             case "time": return kb(new String[][] {{"🗓 Lihat jadwal", "a:sched", "⏱ Lihat batas", "a:limits"}, {"⬅️ Menu", "m:main"}});
             case "info": return kb(new String[][] {{"📺 Status TV", "a:status", "📊 Laporan hari ini", "a:report"}, {"⬅️ Menu", "m:main"}});
             case "media": return kb(new String[][] {{"⏮", "a:prev", "⏸", "a:pause", "▶️", "a:play", "⏭", "a:next"},
-                    {"🔉 −10", "a:vol-", "🔇", "a:mute", "🔊 +10", "a:vol+"}, {"🌙 Standby", "a:standby"}, {"⬅️ Menu", "m:main"}});
+                    {"🔉 −10", "a:vol-", "🔇", "a:mute", "🔊 +10", "a:vol+"}, {"🌙 Standby", "a:standby", "☀️ Nyalakan", "a:nyalakan"}, {"🎮 Remote TV", "m:remote"}, {"⬅️ Menu", "m:main"}});
+            case "remote": return Remote.keyboard();
             case "sec": return kb(new String[][] {{"🩺 Periksa izin", "a:izin"}, {"⬅️ Menu", "m:main"}});
             case "apk": return kb(new String[][] {{"📁 Isi folder Wallpaper", "a:folder", "🏠 Ganti background", "a:bg"}, {"⬅️ Menu", "m:main"}});
             default: return mainKeyboard();
@@ -107,6 +110,7 @@ final class Menu {
     static String action(Context c, String token, long chat, String a) throws Exception {
         switch (a) {
             case "status": Bot.send(token, chat, Bot.status(c), null); return null;
+            case "bantuan": Bantuan.send(token, chat); return null;
             case "report": Bot.send(token, chat, Bot.report(c), null); return null;
             case "apps": Bot.send(token, chat, "Ketuk untuk mengunci/membuka:", Bot.appsKeyboardPublic(c)); return null;
             case "locked": Bot.send(token, chat, Bot.lockedListPublic(c), null); return null;
@@ -127,6 +131,7 @@ final class Menu {
             case "tvunlock30": Bot.handleText(c, token, chat, "/bukatv 30"); return null;
             case "tvsched": Bot.handleText(c, token, chat, "/jadwaltv"); return null;
             case "standby": return GuardService.standby() ? "🌙 Standby dikirim" : "Standby tidak didukung";
+            case "nyalakan": return BotService.wakeScreen(c) ? "☀️ Layar menyala" : "Gagal menyalakan layar";
             case "prev": Extras.mediaKey(c, KeyEvent.KEYCODE_MEDIA_PREVIOUS); return "⏮ Sebelumnya";
             case "pause": Extras.mediaKey(c, KeyEvent.KEYCODE_MEDIA_PAUSE); return "⏸ Dijeda";
             case "play": Extras.mediaKey(c, KeyEvent.KEYCODE_MEDIA_PLAY); return "▶️ Diputar";
@@ -139,13 +144,13 @@ final class Menu {
     }
 
     static JSONArray commands() throws Exception {
-        String[][] cmd = {{"start", "Menu utama"}, {"status", "Kondisi TV"}, {"apps", "Kunci/buka aplikasi"},
+        String[][] cmd = {{"start", "Menu utama"}, {"bantuan", "Penjelasan semua perintah"}, {"remote", "Remote TV"}, {"status", "Kondisi TV"}, {"apps", "Kunci/buka aplikasi"},
                 {"kuncitv", "Kunci seluruh TV (+pesan)"}, {"bukatv", "Buka kunci TV"}, {"jadwaltv", "Jadwal kunci TV harian"},
                 {"kunci", "Kunci aplikasi"}, {"buka", "Buka kunci (opsional: menit)"}, {"tutup", "Tutup aplikasi aktif"},
                 {"jadwal", "Jadwal kunci harian"}, {"batas", "Batas pemakaian harian"}, {"laporan", "Pemakaian hari ini"},
                 {"laporanotomatis", "Laporan tiap malam"}, {"pause", "Jeda media"}, {"play", "Putar media"},
                 {"next", "Media berikutnya"}, {"prev", "Media sebelumnya"}, {"volume", "Atur volume 0-100"},
-                {"mute", "Bisu/bunyi"}, {"standby", "Matikan layar"}, {"pasang", "Pasang APK dari link"},
+                {"mute", "Bisu/bunyi"}, {"standby", "Matikan layar"}, {"nyalakan", "Nyalakan layar dari standby"}, {"pasang", "Pasang APK dari link"},
                 {"hapus", "Uninstall aplikasi"}, {"pin", "Atur PIN darurat"}, {"pengaturan", "Buka pengaturan di TV"},
                 {"kuncisemua", "Kunci semua aplikasi hiburan"}, {"bukasemua", "Buka kunci semua"},
                 {"sholat", "Jadwal sholat hari ini"}, {"pengingat", "Pengingat sholat ke HP"}, {"modesholat", "Kunci hiburan saat sholat"},

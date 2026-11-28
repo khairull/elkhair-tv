@@ -39,6 +39,9 @@ Telegram, dan Al-Qur'an yang nyaman dibaca dengan remote. Semua diuji di **Toshi
 
 1. Siapkan ADB lewat jaringan ke TV — lihat [docs/SETUP-ADB.md](docs/SETUP-ADB.md).
 2. Build tiap aplikasi (JDK 17, Android SDK 34) dan pasang dengan `adb install -r`. Petunjuk rinci ada di README setiap folder.
+   Build release ditandatangani keystore `keystore/keystore.properties` yang dicari di folder induk mana pun
+   (atau env `ELKHAIR_KEYSTORE_PROPS`; QuranApp: env `QURANAPP_KEYSTORE_*`). Simpan keystore itu di luar git dan
+   cadangkan: tanpanya update hanya bisa dipasang dengan menghapus aplikasi (data hilang).
 3. Berikan izin khusus sekali lewat ADB (overlay, aksesibilitas, `WRITE_SECURE_SETTINGS`, dll.) — daftar lengkap di README tiap aplikasi.
 4. Hubungkan Kontrol TV ke bot Telegram **Anda sendiri** — lihat [kontrol-tv/README.md](kontrol-tv/README.md#menghubungkan-bot-telegram).
 

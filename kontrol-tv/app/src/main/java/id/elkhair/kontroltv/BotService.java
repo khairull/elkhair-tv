@@ -13,6 +13,7 @@ import android.os.Build;
 import android.os.Handler;
 import android.os.IBinder;
 import android.os.Looper;
+import android.os.PowerManager;
 import android.provider.Settings;
 import android.util.Log;
 
@@ -72,6 +73,10 @@ public class BotService extends Service {
         IntentFilter f = new IntentFilter(Intent.ACTION_SCREEN_ON);
         f.addAction(Intent.ACTION_SCREEN_OFF);
         registerReceiver(screen, f);
+        // CPU tetap hidup saat standby (TV pakai listrik PLN) supaya bot tetap menerima perintah, termasuk /nyalakan.
+        cpu = getSystemService(PowerManager.class).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "kontroltv:bot");
+        cpu.setReferenceCounted(false);
+        cpu.acquire();
         main.postDelayed(watchdog, 5_000L);
         if (Store.p(this).getBoolean("just_booted", false)) {
             Store.p(this).edit().remove("just_booted").apply();
@@ -82,6 +87,28 @@ public class BotService extends Service {
     }
 
     @Override public int onStartCommand(Intent i, int f, int id) { startPolling(); return START_STICKY; }
+
+    private PowerManager.WakeLock cpu;
+
+    /** Nyalakan layar dari standby. Mengembalikan true bila layar menyala. */
+    @SuppressWarnings("deprecation")
+    static boolean wakeScreen(Context c) {
+        PowerManager pm = c.getSystemService(PowerManager.class);
+        if (pm.isInteractive()) return true;
+        PowerManager.WakeLock w = pm.newWakeLock(PowerManager.SCREEN_BRIGHT_WAKE_LOCK
+                | PowerManager.ACQUIRE_CAUSES_WAKEUP | PowerManager.ON_AFTER_RELEASE, "kontroltv:nyalakan");
+        w.acquire(5_000L);
+        for (int i = 0; i < 8 && !pm.isInteractive(); i++) sleep(0, 250);
+        if (pm.isInteractive()) return true;
+        // Sebagian firmware (Hisense/MediaTek) mengabaikan ACQUIRE_CAUSES_WAKEUP: coba lewat activity turnScreenOn.
+        try {
+            c.startActivity(new Intent(c, WakeActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NO_ANIMATION));
+        } catch (Exception e) { Log.w("KontrolTV", "wake activity: " + e); }
+        for (int i = 0; i < 20 && !pm.isInteractive(); i++) sleep(0, 250);
+        return pm.isInteractive();
+    }
+
+    private static void sleep(int s, int ms) { try { Thread.sleep(s * 1000L + ms); } catch (InterruptedException ignored) {} }
 
     /** Tiap 30 detik: batas waktu harian, jadwal kunci, laporan otomatis. */
     private void periodic() {
@@ -269,6 +296,7 @@ public class BotService extends Service {
         running = false;
         main.removeCallbacks(watchdog);
         try { unregisterReceiver(screen); } catch (Exception ignored) {}
+        if (cpu != null && cpu.isHeld()) cpu.release();
         super.onDestroy();
     }
 

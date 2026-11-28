@@ -55,6 +55,9 @@ Berjalan dalam **mode aman**: tidak perlu device owner, cukup izin yang diberika
 | Perintah | Fungsi |
 |---|---|
 | `/start` | Menu bertombol |
+| `/bantuan` | Penjelasan tiap perintah (berhalaman) |
+| `/remote` | Remote TV: arah, OK, Back, Home, volume, media, standby/nyalakan |
+| `/nyalakan` (`/hidupkan`) | Nyalakan layar dari standby (bot tetap online saat standby) |
 | `/status` | Kondisi TV |
 | `/kuncitv [1j] [pesan]` · `/bukatv [menit]` · `/jadwaltv 21:00-05:00\|hapus` | Kunci seluruh TV |
 | `/apps` · `/kunci nama` · `/buka nama [menit]` · `/terkunci` · `/tutup` | Kunci aplikasi |

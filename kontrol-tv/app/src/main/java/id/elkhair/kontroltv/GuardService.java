@@ -113,6 +113,46 @@ public class GuardService extends AccessibilityService {
         return true;
     }
 
+    /** Remote dari bot: BACK / HOME lewat aksi global. */
+    static boolean global(int action) {
+        GuardService g = instance;
+        return g != null && g.performGlobalAction(action);
+    }
+
+    /** Remote dari bot: pindahkan fokus (View.FOCUS_UP/DOWN/LEFT/RIGHT) di aplikasi yang sedang tampil. */
+    static boolean moveFocus(int dir) {
+        GuardService g = instance;
+        if (g == null) return false;
+        android.view.accessibility.AccessibilityNodeInfo f = g.findFocus(android.view.accessibility.AccessibilityNodeInfo.FOCUS_INPUT);
+        if (f == null) return focusFirst(g.getRootInActiveWindow());
+        android.view.accessibility.AccessibilityNodeInfo n = f.focusSearch(dir);
+        if (n != null && !n.equals(f) && n.performAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_FOCUS)) return true;
+        // tidak ada tetangga: coba gulir daftar induknya
+        int scroll = dir == android.view.View.FOCUS_DOWN || dir == android.view.View.FOCUS_RIGHT
+                ? android.view.accessibility.AccessibilityNodeInfo.ACTION_SCROLL_FORWARD
+                : android.view.accessibility.AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD;
+        for (android.view.accessibility.AccessibilityNodeInfo p = f.getParent(); p != null; p = p.getParent())
+            if (p.isScrollable() && p.performAction(scroll)) return true;
+        return false;
+    }
+
+    /** Remote dari bot: OK pada elemen yang sedang difokus. */
+    static boolean pressOk() {
+        GuardService g = instance;
+        if (g == null) return false;
+        android.view.accessibility.AccessibilityNodeInfo f = g.findFocus(android.view.accessibility.AccessibilityNodeInfo.FOCUS_INPUT);
+        for (android.view.accessibility.AccessibilityNodeInfo n = f; n != null; n = n.getParent())
+            if (n.isClickable() && n.performAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_CLICK)) return true;
+        return false;
+    }
+
+    private static boolean focusFirst(android.view.accessibility.AccessibilityNodeInfo n) {
+        if (n == null) return false;
+        if (n.isFocusable() && n.isVisibleToUser() && n.performAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_FOCUS)) return true;
+        for (int i = 0; i < n.getChildCount(); i++) if (focusFirst(n.getChild(i))) return true;
+        return false;
+    }
+
     static boolean standby() {
         GuardService g = instance;
         if (g == null || Build.VERSION.SDK_INT < 28) return false;
