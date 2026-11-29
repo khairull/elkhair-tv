@@ -72,7 +72,7 @@ public class BlockActivity extends Activity {
         boolean pin = Store.hasPin(this);
         keypad.setVisibility(pin ? View.VISIBLE : View.GONE);
         dots.setVisibility(pin ? View.VISIBLE : View.GONE);
-        render(pin ? (Store.SETUP.equals(pkg) ? "Masukkan PIN untuk membuka pengaturan" : "Masukkan PIN untuk membuka 30 menit") : "");
+        render(pin ? (Store.SETUP.equals(pkg) ? "Masukkan PIN untuk membuka pengaturan" : "Masukkan PIN untuk membuka 30 menit") : "PIN belum diatur — minta pemilik mengirim /pin lewat Telegram");
         if (pin) keypad.post(() -> ((android.view.ViewGroup) keypad).getChildAt(10).requestFocus());   // tombol 0
     }
 

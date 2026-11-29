@@ -401,6 +401,7 @@ final class TvLock {
             if (st.equals("wait")) s = "⏳ Permintaan izin sudah dikirim. Tunggu jawaban ya…";
             else if (st.equals("no")) s = "❌ Belum diizinkan. Coba lagi nanti ya.";
             else if (until > 0) s = "⏱ TV terbuka lagi pukul " + Bot.hhmm(minuteOf(until));
+            else if (!Store.hasPin(c)) s = "🔢 PIN belum diatur — pemilik bisa mengaturnya dengan /pin di Telegram.";
             status.setText(s);
             status.setVisibility(s.isEmpty() ? GONE : VISIBLE);
             if (!hasFocus()) focusDefault();

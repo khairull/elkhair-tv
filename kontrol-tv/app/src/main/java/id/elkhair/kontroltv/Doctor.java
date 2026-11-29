@@ -70,6 +70,7 @@ final class Doctor {
         if (!c.getPackageManager().canRequestPackageInstalls()) m.add("Pasang aplikasi (APK lewat bot)");
         if (!canWriteSecure(c)) m.add("Tulis setelan sistem (pemulihan otomatis)");
         if (!BotService.guardEnabled(c) && !canWriteSecure(c)) m.add("Penjaga kunci (aksesibilitas)");
+        if (!Store.hasPin(c)) m.add("PIN darurat belum diatur: isian PIN tidak muncul di layar kunci (atur dengan /pin 1234)");
         return m;
     }
 

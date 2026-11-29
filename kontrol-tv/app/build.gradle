@@ -18,7 +18,7 @@ android {
     signingConfigs { if (elkhairKs != null) { elkhair { storeFile file(elkhairKs.storeFile); storePassword elkhairKs.storePassword; keyAlias elkhairKs.keyAlias; keyPassword elkhairKs.keyPassword } } }
     namespace 'id.elkhair.kontroltv'
     compileSdk 34
-    defaultConfig { applicationId 'id.elkhair.kontroltv'; minSdk 26; targetSdk 34; versionCode 23; versionName '1.0' }
+    defaultConfig { applicationId 'id.elkhair.kontroltv'; minSdk 26; targetSdk 34; versionCode 24; versionName '1.0' }
     buildTypes { release { minifyEnabled true; shrinkResources true; proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'); signingConfig(elkhairKs != null ? signingConfigs.elkhair : signingConfigs.debug) } }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
 }
