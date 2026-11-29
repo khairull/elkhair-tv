@@ -11,6 +11,7 @@ Telegram, dan Al-Qur'an yang nyaman dibaca dengan remote. Semua diuji di **Toshi
 | **Jadwal Sholat** | `id.elkhair.sholat` | [`jadwal-sholat/`](jadwal-sholat/) | 8 waktu sholat (Kemenag), azan otomatis yang tidak bisa dilewati, screensaver jam & cuaca/foto. |
 | **Kontrol TV** | `id.elkhair.kontroltv` | [`kontrol-tv/`](kontrol-tv/) | Kunci aplikasi & seluruh TV, jadwal, batas waktu, laporan — dikendalikan dari bot Telegram. |
 | **Al-Qur'an TV** | `com.quranapp.android` | [`quranapp-tv/`](quranapp-tv/) | Mode TV untuk [AlfaazPlus/QuranApp](https://github.com/AlfaazPlus/QuranApp): navigasi remote, huruf besar, murottal per ayat/terus. |
+| **Gamepad TV** | `id.elkhair.gamepad` | [`gamepad-hp/`](gamepad-hp/) | HP Android jadi gamepad, keyboard & mouse untuk TV (Wi-Fi lewat adb jaringan, atau Bluetooth). |
 
 ## Cara kerja bersama
 

@@ -1,0 +1,29 @@
+plugins { id 'com.android.application' }
+
+// Keystore eL Khair: dicari di folder induk mana pun sebagai keystore/keystore.properties (mis. D:\tipi\keystore, di luar git),
+// atau lewat env ELKHAIR_KEYSTORE_PROPS. Tidak ada -> pakai debug key.
+def elkhairKs = null
+def ksEnv = System.getenv('ELKHAIR_KEYSTORE_PROPS')
+def ksPropsFile = ksEnv ? new File(ksEnv) : null
+for (File d = rootDir; ksPropsFile == null && d != null; d = d.parentFile) {
+    def f = new File(d, 'keystore/keystore.properties')
+    if (f.exists()) ksPropsFile = f
+}
+if (ksPropsFile != null && ksPropsFile.exists()) {
+    elkhairKs = new Properties()
+    ksPropsFile.withInputStream { elkhairKs.load(it) }
+}
+
+android {
+    signingConfigs { if (elkhairKs != null) { elkhair { storeFile file(elkhairKs.storeFile); storePassword elkhairKs.storePassword; keyAlias elkhairKs.keyAlias; keyPassword elkhairKs.keyPassword } } }
+    namespace 'id.elkhair.gamepad'
+    compileSdk 34
+    defaultConfig { applicationId 'id.elkhair.gamepad'; minSdk 28; targetSdk 34; versionCode 14; versionName '2.7' }
+    buildTypes { release { minifyEnabled true; shrinkResources true; proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'; signingConfig(elkhairKs != null ? signingConfigs.elkhair : signingConfigs.debug) } }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
+
+dependencies {
+    // Klien ADB (Apache-2.0) untuk mode Wi-Fi: HP mengirim tombol ke TV lewat adb jaringan.
+    implementation 'dev.mobile:dadb:1.2.10'
+}
